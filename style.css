@@ -327,3 +327,171 @@ tfoot td { font-weight: 600; background: var(--bg); font-family: 'DM Mono', mono
   .summary-cards { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: 1fr 1fr; }
 }
+/* ===== PROFESSIONAL MONTHLY REPORT ===== */
+
+:root {
+  --accent-dark: #0f172a;
+  --surface-soft: rgba(255,255,255,0.75);
+  --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 14px 40px rgba(15, 23, 42, 0.12);
+}
+
+/* smoother body */
+body {
+  background:
+    radial-gradient(circle at top right, #eef4ff 0%, transparent 30%),
+    radial-gradient(circle at bottom left, #f8fafc 0%, transparent 30%),
+    var(--bg);
+}
+
+/* better cards */
+.card,
+.report-company-card,
+.scard {
+  backdrop-filter: blur(12px);
+  background: var(--surface-soft);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid rgba(255,255,255,0.7);
+  transition: all 0.25s ease;
+}
+
+.card:hover,
+.report-company-card:hover,
+.scard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* toolbar */
+.report-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 28px;
+  padding: 20px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft);
+}
+
+.toolbar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toolbar-field label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.toolbar-field input,
+.toolbar-field select {
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(15,23,42,0.08);
+  background: rgba(255,255,255,0.95);
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.toolbar-field input:focus,
+.toolbar-field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+/* modern buttons */
+.btn-primary,
+.btn-secondary {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #111827, #1f2937);
+  box-shadow: 0 8px 20px rgba(17,24,39,0.18);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.modern-pdf {
+  background: white;
+  border: 1px solid rgba(15,23,42,0.08);
+  box-shadow: var(--shadow-soft);
+}
+
+.modern-pdf:hover {
+  background: #f8fafc;
+}
+
+/* prettier tables */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th {
+  background: rgba(248,250,252,0.8);
+  position: sticky;
+  top: 0;
+}
+
+td {
+  transition: background 0.15s ease;
+}
+
+tr:hover td {
+  background: rgba(37,99,235,0.03);
+}
+
+/* report grand total */
+.report-grand {
+  background: linear-gradient(135deg, #111827, #1e293b);
+  box-shadow: 0 14px 40px rgba(15,23,42,0.25);
+  border-radius: 18px;
+}
+
+/* mobile */
+@media (max-width: 900px) {
+  .report-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .report-toolbar {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .main {
+    padding: 14px;
+  }
+}

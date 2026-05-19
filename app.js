@@ -156,10 +156,18 @@ function renderCompanies() {
 
 function populateCompanyDropdowns() {
   const opts = companies.map(c => `<option value="${c.name}">${c.name}</option>`).join("");
+
   document.getElementById("entry-company").innerHTML =
     `<option value="">-- Select Company --</option>` + opts;
+
   document.getElementById("filter-company").innerHTML =
     `<option value="">All Companies</option>` + opts;
+
+  const pdfSelect = document.getElementById("pdf-company");
+  if (pdfSelect) {
+    pdfSelect.innerHTML =
+      `<option value="">All Companies</option>` + opts;
+  }
 }
 
 // ============================================================
@@ -367,92 +375,191 @@ document.getElementById("gen-report-btn").addEventListener("click", () => {
 // ============================================================
 // PDF GENERATION
 // ============================================================
-function generatePDF(month, byCompany, grandTotal) {
+// ============================================================
+// PDF GENERATION
+// ============================================================
+
+function generatePDF(month, byCompany) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  const pageW = doc.internal.pageSize.getWidth();
 
-  // Header
-  doc.setFillColor(26, 26, 24);
-  doc.rect(0, 0, pageW, 28, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(18);
-  doc.setFont('helvetica', 'bold');
-  doc.text('MessManager — Monthly Bill', 14, 12);
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  doc.text('Month: ' + month, 14, 21);
-  doc.text('Generated: ' + new Date().toLocaleDateString('en-IN'), pageW - 14, 21, { align: 'right' });
+  Object.entries(byCompany).forEach(([company, companyEntries], companyIndex) => {
+    if (companyIndex > 0) doc.addPage();
 
-  let y = 36;
+    const pageW = doc.internal.pageSize.getWidth();
 
-  Object.entries(byCompany).forEach(([co, ces], idx) => {
-    // Company heading
-    if (y > 240) { doc.addPage(); y = 20; }
-    doc.setFillColor(240, 240, 238);
-    doc.rect(10, y - 5, pageW - 20, 10, 'F');
-    doc.setTextColor(26, 26, 24);
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'bold');
-    doc.text(co, 14, y + 2);
-    y += 10;
+    // Header
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.text("SRI KARTHIKEYA DELUXE MESS", pageW / 2, 15, { align: "center" });
 
-    // Table
-    const rows = ces.map(e => [
-      e.date, e.meal,
-      e.veg, e.nonveg, e.special,
-      e.veg + e.nonveg + e.special,
-      'Rs.' + e.cost.toLocaleString('en-IN')
-    ]);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.text("SOMAJIGUDA, HYDERABAD - 500082", pageW / 2, 22, { align: "center" });
+    doc.text("PH: 9246193456", pageW / 2, 28, { align: "center" });
 
-    const totV = ces.reduce((a,e)=>a+e.veg,0);
-    const totN = ces.reduce((a,e)=>a+e.nonveg,0);
-    const totS = ces.reduce((a,e)=>a+e.special,0);
-    const totC = ces.reduce((a,e)=>a+e.cost,0);
+    // Better month title
+    const prettyMonth = new Date(month + "-01")
+      .toLocaleString("en-IN", {
+        month: "long",
+        year: "numeric"
+      })
+      .toUpperCase();
 
-    doc.autoTable({
-      startY: y,
-      head: [['Date','Meal','Veg','Non-Veg','Special','Members','Cost']],
-      body: rows,
-      foot: [['Total','', totV, totN, totS, totV+totN+totS, 'Rs.'+totC.toLocaleString('en-IN')]],
-      theme: 'grid',
-      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold', fontSize: 9 },
-      footStyles: { fillColor: [220, 252, 231], textColor: [22, 101, 52], fontStyle: 'bold', fontSize: 9 },
-      bodyStyles: { fontSize: 9 },
-      margin: { left: 10, right: 10 },
-      showFoot: 'lastPage'
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.text(`${prettyMonth} BILL - ${company}`, pageW / 2, 40, {
+      align: "center"
     });
 
-    y = doc.lastAutoTable.finalY + 10;
+    // EXACT SAMPLE FORMAT GROUPING
+    const grouped = {
+      "VEG MEALS": {
+        members: [],
+        dates: new Set(),
+        totalMeals: 0,
+        rate: rates.veg,
+        amount: 0
+      },
+      "EGG MEALS": {
+        members: [],
+        dates: new Set(),
+        totalMeals: 0,
+        rate: rates.nonveg,
+        amount: 0
+      },
+      "SPECIAL": {
+        members: [],
+        dates: new Set(),
+        totalMeals: 0,
+        rate: rates.special,
+        amount: 0
+      }
+    };
+
+    companyEntries.forEach(e => {
+      if (e.veg > 0) {
+        grouped["VEG MEALS"].members.push(e.veg);
+        grouped["VEG MEALS"].dates.add(e.date);
+        grouped["VEG MEALS"].totalMeals += e.veg;
+        grouped["VEG MEALS"].amount += e.veg * rates.veg;
+      }
+
+      if (e.nonveg > 0) {
+        grouped["EGG MEALS"].members.push(e.nonveg);
+        grouped["EGG MEALS"].dates.add(e.date);
+        grouped["EGG MEALS"].totalMeals += e.nonveg;
+        grouped["EGG MEALS"].amount += e.nonveg * rates.nonveg;
+      }
+
+      if (e.special > 0) {
+        grouped["SPECIAL"].members.push(e.special);
+        grouped["SPECIAL"].dates.add(e.date);
+        grouped["SPECIAL"].totalMeals += e.special;
+        grouped["SPECIAL"].amount += e.special * rates.special;
+      }
+    });
+
+    let sl = 1;
+    const rows = [];
+
+    Object.entries(grouped).forEach(([label, data]) => {
+      if (data.totalMeals === 0) return;
+
+      const personsPerDay = Math.max(...data.members);
+      const days = data.dates.size;
+
+      rows.push([
+        sl++,
+        label,
+        personsPerDay,
+        days,
+        data.totalMeals,
+        data.rate,
+        data.amount
+      ]);
+    });
+
+    const total = rows.reduce((sum, row) => sum + row[6], 0);
+
+    doc.autoTable({
+      startY: 52,
+      head: [[
+        "Sl. No.",
+        "Description",
+        "No. of Persons (Per Day)",
+        "Days",
+        "Total Meals",
+        "Rate",
+        "Amount"
+      ]],
+      body: rows,
+      foot: [[
+        "",
+        "Total",
+        "",
+        "",
+        "",
+        "",
+        total
+      ]],
+      theme: "grid",
+      styles: {
+        fontSize: 10,
+        halign: "center"
+      },
+      headStyles: {
+        fillColor: [245, 245, 245],
+        textColor: 0,
+        fontStyle: "bold"
+      },
+      footStyles: {
+        fillColor: [245, 245, 245],
+        textColor: 0,
+        fontStyle: "bold"
+      }
+    });
   });
 
-  // Grand total box
-  if (y > 260) { doc.addPage(); y = 20; }
-  doc.setFillColor(26, 26, 24);
-  doc.rect(10, y, pageW - 20, 16, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'bold');
-  doc.text('Grand Total for ' + month, 14, y + 10);
-  doc.text('Rs.' + grandTotal.toLocaleString('en-IN'), pageW - 14, y + 10, { align: 'right' });
-
-  doc.save('mess-bill-' + month + '.pdf');
+  doc.save(`mess-bill-${month}.pdf`);
 }
-
 document.getElementById("pdf-all-btn").addEventListener("click", () => {
   const month = document.getElementById("report-month").value;
-  if (!month) { showToast("Generate report first"); return; }
-  const monthly = entries.filter(e => e.date.startsWith(month));
-  if (!monthly.length) { showToast("No data for this month"); return; }
+  const selectedCompany = document.getElementById("pdf-company").value;
+
+  if (!month) {
+    showToast("Select a month");
+    return;
+  }
+
+  let monthly = entries.filter(e => e.date.startsWith(month));
+
+  if (selectedCompany) {
+    monthly = monthly.filter(e => e.company === selectedCompany);
+  }
+
+  if (!monthly.length) {
+    showToast("No data found");
+    return;
+  }
+
   const byCompany = {};
+
   monthly.forEach(e => {
-    if (!byCompany[e.company]) byCompany[e.company] = [];
+    if (!byCompany[e.company]) {
+      byCompany[e.company] = [];
+    }
     byCompany[e.company].push(e);
   });
-  const grandTotal = monthly.reduce((a,e)=>a+e.cost,0);
-  generatePDF(month, byCompany, grandTotal);
+
+  generatePDF(month, byCompany);
   showToast("PDF downloaded!");
 });
+ 
+
+
+
+
 
 // ============================================================
 // EXPOSE globals for inline onclick handlers

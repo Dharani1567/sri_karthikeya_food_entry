@@ -186,23 +186,36 @@
         </div>
       </div>
     </div>
-
-    <!-- MONTHLY REPORT TAB -->
     <div class="tab" id="tab-report">
-      <div class="page-header">
-        <h1>Monthly Report</h1>
-        <p>Company-wise billing summary</p>
-      </div>
-      <div class="filter-bar">
-        <div class="form-group">
-          <label>Month</label>
-          <input type="month" id="report-month">
-        </div>
-        <button class="btn-primary" id="gen-report-btn">📊 Generate Report</button>
-        <button class="btn-secondary" id="pdf-all-btn" style="display:none">🖨️ Download Full PDF</button>
-      </div>
-      <div id="report-output"></div>
+  <div class="page-header">
+    <h1>Monthly Report</h1>
+    <p>Company-wise billing summary</p>
+  </div>
+
+  <div class="report-toolbar">
+    <div class="toolbar-field">
+      <label>Month</label>
+      <input type="month" id="report-month">
     </div>
+
+    <div class="toolbar-field">
+      <label>Company</label>
+      <select id="pdf-company">
+        <option value="">All Companies</option>
+      </select>
+    </div>
+
+    <button id="gen-report-btn" class="btn-primary">
+      📊 Generate Report
+    </button>
+
+    <button id="pdf-all-btn" class="btn-secondary modern-pdf">
+      🖨 Download PDF
+    </button>
+  </div>
+
+  <div id="report-output"></div>
+</div>
 
   </div>
 
