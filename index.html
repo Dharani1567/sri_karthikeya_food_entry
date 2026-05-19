@@ -6,9 +6,8 @@
   <title>Mess Manager</title>
   <link rel="stylesheet" href="style.css">
   <!-- Firebase CDN (script tags, no npm needed) -->
-  
-</head>
 
+</head>
 <body>
 
   <div class="sidebar">
@@ -199,7 +198,8 @@
           <label>Month</label>
           <input type="month" id="report-month">
         </div>
-        <button class="btn-primary" id="gen-report-btn">Generate Report</button>
+        <button class="btn-primary" id="gen-report-btn">📊 Generate Report</button>
+        <button class="btn-secondary" id="pdf-all-btn" style="display:none">🖨️ Download Full PDF</button>
       </div>
       <div id="report-output"></div>
     </div>
@@ -207,6 +207,10 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <!-- jsPDF for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
   <script src="app.js"></script>

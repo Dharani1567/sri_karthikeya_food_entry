@@ -360,6 +360,98 @@ document.getElementById("gen-report-btn").addEventListener("click", () => {
     <div class="val">${fmt(grandTotal)}</div>
   </div>`;
   out.innerHTML = html;
+  document.getElementById('pdf-all-btn').style.display = 'inline-block';
+});
+
+
+// ============================================================
+// PDF GENERATION
+// ============================================================
+function generatePDF(month, byCompany, grandTotal) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pageW = doc.internal.pageSize.getWidth();
+
+  // Header
+  doc.setFillColor(26, 26, 24);
+  doc.rect(0, 0, pageW, 28, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('MessManager — Monthly Bill', 14, 12);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Month: ' + month, 14, 21);
+  doc.text('Generated: ' + new Date().toLocaleDateString('en-IN'), pageW - 14, 21, { align: 'right' });
+
+  let y = 36;
+
+  Object.entries(byCompany).forEach(([co, ces], idx) => {
+    // Company heading
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFillColor(240, 240, 238);
+    doc.rect(10, y - 5, pageW - 20, 10, 'F');
+    doc.setTextColor(26, 26, 24);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text(co, 14, y + 2);
+    y += 10;
+
+    // Table
+    const rows = ces.map(e => [
+      e.date, e.meal,
+      e.veg, e.nonveg, e.special,
+      e.veg + e.nonveg + e.special,
+      'Rs.' + e.cost.toLocaleString('en-IN')
+    ]);
+
+    const totV = ces.reduce((a,e)=>a+e.veg,0);
+    const totN = ces.reduce((a,e)=>a+e.nonveg,0);
+    const totS = ces.reduce((a,e)=>a+e.special,0);
+    const totC = ces.reduce((a,e)=>a+e.cost,0);
+
+    doc.autoTable({
+      startY: y,
+      head: [['Date','Meal','Veg','Non-Veg','Special','Members','Cost']],
+      body: rows,
+      foot: [['Total','', totV, totN, totS, totV+totN+totS, 'Rs.'+totC.toLocaleString('en-IN')]],
+      theme: 'grid',
+      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+      footStyles: { fillColor: [220, 252, 231], textColor: [22, 101, 52], fontStyle: 'bold', fontSize: 9 },
+      bodyStyles: { fontSize: 9 },
+      margin: { left: 10, right: 10 },
+      showFoot: 'lastPage'
+    });
+
+    y = doc.lastAutoTable.finalY + 10;
+  });
+
+  // Grand total box
+  if (y > 260) { doc.addPage(); y = 20; }
+  doc.setFillColor(26, 26, 24);
+  doc.rect(10, y, pageW - 20, 16, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Grand Total for ' + month, 14, y + 10);
+  doc.text('Rs.' + grandTotal.toLocaleString('en-IN'), pageW - 14, y + 10, { align: 'right' });
+
+  doc.save('mess-bill-' + month + '.pdf');
+}
+
+document.getElementById("pdf-all-btn").addEventListener("click", () => {
+  const month = document.getElementById("report-month").value;
+  if (!month) { showToast("Generate report first"); return; }
+  const monthly = entries.filter(e => e.date.startsWith(month));
+  if (!monthly.length) { showToast("No data for this month"); return; }
+  const byCompany = {};
+  monthly.forEach(e => {
+    if (!byCompany[e.company]) byCompany[e.company] = [];
+    byCompany[e.company].push(e);
+  });
+  const grandTotal = monthly.reduce((a,e)=>a+e.cost,0);
+  generatePDF(month, byCompany, grandTotal);
+  showToast("PDF downloaded!");
 });
 
 // ============================================================
