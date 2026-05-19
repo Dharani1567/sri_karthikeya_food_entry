@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mess Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Firebase CDN (script tags, no npm needed) -->
+  
+</head>
+
+<body>
+
+  <div class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">🍱</span>
+      <span class="logo-text">MessManager</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-tab="daily">📅 Daily Entry</button>
+      <button class="nav-btn" data-tab="companies">🏢 Companies</button>
+      <button class="nav-btn" data-tab="rates">💰 Meal Rates</button>
+      <button class="nav-btn" data-tab="history">📋 History</button>
+      <button class="nav-btn" data-tab="report">📊 Monthly Report</button>
+    </nav>
+    <div class="sync-status" id="sync-status">⚡ Connecting...</div>
+  </div>
+
+  <div class="main">
+
+    <!-- DAILY ENTRY TAB -->
+    <div class="tab active" id="tab-daily">
+      <div class="page-header">
+        <h1>Daily Entry</h1>
+        <p>Log meal counts for each company</p>
+      </div>
+
+      <div class="summary-cards" id="daily-summary">
+        <div class="scard"><div class="scard-label">Total Members</div><div class="scard-val" id="s-members">0</div></div>
+        <div class="scard"><div class="scard-label">Veg Meals</div><div class="scard-val green" id="s-veg">0</div></div>
+        <div class="scard"><div class="scard-label">Non-Veg Meals</div><div class="scard-val orange" id="s-nonveg">0</div></div>
+        <div class="scard"><div class="scard-label">Today's Revenue</div><div class="scard-val blue" id="s-cost">₹0</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Add Meal Entry</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="entry-date">
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <select id="entry-company"><option value="">-- Select Company --</option></select>
+          </div>
+          <div class="form-group">
+            <label>Veg Members</label>
+            <input type="number" id="e-veg" min="0" value="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Non-Veg Members</label>
+            <input type="number" id="e-nonveg" min="0" value="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Special/Diet Members</label>
+            <input type="number" id="e-special" min="0" value="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Meal (Breakfast/Lunch/Dinner)</label>
+            <select id="e-meal">
+              <option value="Lunch">Lunch</option>
+              <option value="Breakfast">Breakfast</option>
+              <option value="Dinner">Dinner</option>
+            </select>
+          </div>
+        </div>
+        <div class="cost-preview">
+          Estimated cost: <strong id="entry-preview">₹0</strong>
+        </div>
+        <button class="btn-primary" id="add-entry-btn">+ Add Entry</button>
+      </div>
+
+      <div class="card">
+        <h2>Today's Breakdown</h2>
+        <div class="table-wrap">
+          <table id="today-table">
+            <thead><tr><th>Company</th><th>Meal</th><th>Veg</th><th>Non-Veg</th><th>Special</th><th>Members</th><th>Cost</th><th></th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPANIES TAB -->
+    <div class="tab" id="tab-companies">
+      <div class="page-header">
+        <h1>Companies</h1>
+        <p>Manage your client companies</p>
+      </div>
+      <div class="card">
+        <h2>Add New Company</h2>
+        <div class="inline-form">
+          <input type="text" id="co-name" placeholder="Company name (e.g. Infosys)">
+          <input type="text" id="co-contact" placeholder="Contact person (optional)">
+          <input type="text" id="co-phone" placeholder="Phone (optional)">
+          <button class="btn-primary" id="add-company-btn">+ Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>All Companies</h2>
+        <div class="table-wrap">
+          <table id="companies-table">
+            <thead><tr><th>Company</th><th>Contact</th><th>Phone</th><th>Total Meals</th><th>Total Billed</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RATES TAB -->
+    <div class="tab" id="tab-rates">
+      <div class="page-header">
+        <h1>Meal Rates</h1>
+        <p>Set the per-person cost for each meal type</p>
+      </div>
+      <div class="card" style="max-width:480px">
+        <h2>Rate Configuration</h2>
+        <div class="rate-row">
+          <span class="rate-badge veg">🌿 Veg</span>
+          <label>₹</label>
+          <input type="number" id="rate-veg" min="0" value="80">
+          <span class="rate-hint">per person per meal</span>
+        </div>
+        <div class="rate-row">
+          <span class="rate-badge nonveg">🍗 Non-Veg</span>
+          <label>₹</label>
+          <input type="number" id="rate-nonveg" min="0" value="120">
+          <span class="rate-hint">per person per meal</span>
+        </div>
+        <div class="rate-row">
+          <span class="rate-badge special">⭐ Special</span>
+          <label>₹</label>
+          <input type="number" id="rate-special" min="0" value="100">
+          <span class="rate-hint">per person per meal</span>
+        </div>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:12px">
+          <button class="btn-primary" id="save-rates-btn">💾 Save Rates</button>
+          <span id="rate-saved-msg" style="color:#16a34a;font-size:14px;display:none">✓ Rates saved!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab" id="tab-history">
+      <div class="page-header">
+        <h1>Entry History</h1>
+        <p>View and manage all past entries</p>
+      </div>
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Filter by Company</label>
+          <select id="filter-company"><option value="">All Companies</option></select>
+        </div>
+        <div class="form-group">
+          <label>From Date</label>
+          <input type="date" id="filter-from">
+        </div>
+        <div class="form-group">
+          <label>To Date</label>
+          <input type="date" id="filter-to">
+        </div>
+        <button class="btn-secondary" id="apply-filter-btn">Apply Filter</button>
+        <button class="btn-secondary" id="clear-filter-btn">Clear</button>
+      </div>
+      <div class="summary-cards">
+        <div class="scard"><div class="scard-label">Total Entries</div><div class="scard-val" id="h-entries">0</div></div>
+        <div class="scard"><div class="scard-label">Members Served</div><div class="scard-val green" id="h-members">0</div></div>
+        <div class="scard"><div class="scard-label">Total Revenue</div><div class="scard-val blue" id="h-revenue">₹0</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="history-table">
+            <thead><tr><th>Date</th><th>Company</th><th>Meal</th><th>Veg</th><th>Non-Veg</th><th>Special</th><th>Total</th><th>Cost</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MONTHLY REPORT TAB -->
+    <div class="tab" id="tab-report">
+      <div class="page-header">
+        <h1>Monthly Report</h1>
+        <p>Company-wise billing summary</p>
+      </div>
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Month</label>
+          <input type="month" id="report-month">
+        </div>
+        <button class="btn-primary" id="gen-report-btn">Generate Report</button>
+      </div>
+      <div id="report-output"></div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
